@@ -1,11 +1,14 @@
 [
   {
-    "task": "Write a Python function that parses an AWS S3 URI (e.g., 's3://bucket-name/path/to/object') and returns a dictionary with 'bucket' and 'key' as separate fields."
+    "task": "Write a Python function that parses an AWS S3 URI (e.g., 's3://bucket-name/path/to/object') and returns a dictionary with 'bucket' and 'key' as separate fields.",
+    "format": "python"
   },
   {
-    "task": "Create a JSON object representing an AWS IAM policy that allows read-only access to all objects in an S3 bucket named 'my-data-bucket'."
+    "task": "Create a JSON object representing an AWS IAM policy that allows read-only access to all objects in an S3 bucket named 'my-data-bucket'.",
+    "format": "json"
   },
   {
-    "task": "Write a regex pattern that matches valid AWS EC2 instance IDs (format: i- followed by 17 hexadecimal or alphanumeric characters)."
+    "task": "Write a regex pattern that matches valid AWS EC2 instance IDs (format: i- followed by 17 hexadecimal or alphanumeric characters).",
+    "format": "regex"
   }
 ]
