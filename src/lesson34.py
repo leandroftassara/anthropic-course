@@ -48,8 +48,6 @@ def chunk_by_section(document_text):
     return re.split(pattern, document_text)
 
 
-# Recebe uma lista de textos e gera todos os embeddings numa única requisição,
-# para não estourar o limite de 3 requisições por minuto do plano sem pagamento.
 def generate_embeddings(texts, model="voyage-3-large", input_type="query"):
     result = CLIENT.embed(texts, model=model, input_type=input_type)
     return result.embeddings
