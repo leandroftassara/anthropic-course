@@ -81,6 +81,7 @@ class BM25Index:
             results.append((document, score))
 
         results.sort(key=lambda result: result[1], reverse=True)
+
         return results[:k]
 
 
