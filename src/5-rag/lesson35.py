@@ -1,23 +1,14 @@
 import math
-import os
 import re
 
 from dotenv import load_dotenv
-from rich.console import Console
-from rich.panel import Panel
-from rich.pretty import Pretty
 from voyageai.client import Client
+
+from shared import show
 
 load_dotenv()
 
-console = Console()
-
-VOYAGE_KEY = os.getenv("VOYAGE_KEY", None)
-
-if VOYAGE_KEY is None:
-    raise ValueError("VOYAGE_KEY is not set")
-
-CLIENT = Client(api_key=VOYAGE_KEY)
+CLIENT = Client()
 
 USE_FAKE_EMBEDDINGS = True
 
@@ -26,19 +17,6 @@ This year saw significant strides in our understanding of XDR-47, a 'bug' we hav
 
 ## Section 2: Software Engineering
 This division dedicated significant effort to studying various infection vectors in our distributed systems"""
-
-
-def show(title, content, color="cyan"):
-    if not isinstance(content, str):
-        content = Pretty(content)
-    console.print(
-        Panel(
-            content,
-            title=f"[bold {color}]{title}[/]",
-            title_align="left",
-            border_style=color,
-        )
-    )
 
 
 def chunk_by_section(document_text):

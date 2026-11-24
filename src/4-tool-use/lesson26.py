@@ -1,53 +1,20 @@
-import os
 from datetime import datetime
 
 from anthropic import Anthropic
-from anthropic.types import Message, ToolParam
+from anthropic.types import ToolParam
 from dotenv import load_dotenv
-from rich.console import Console
-from rich.panel import Panel
-from rich.pretty import Pretty
+
+from shared import (
+    MODEL,
+    add_assistant_message,
+    add_user_message,
+    show,
+    text_from_message,
+)
 
 load_dotenv()
 
-console = Console()
-
-ANTHROPIC_KEY = os.getenv("ANTHROPIC_KEY", None)
-
-if ANTHROPIC_KEY is None:
-    raise ValueError("ANTHROPIC_KEY is not set")
-
-CLIENT = Anthropic(api_key=ANTHROPIC_KEY)
-MODEL = "claude-haiku-4-5"
-
-
-def show(title, content, color="cyan"):
-    if not isinstance(content, str):
-        content = Pretty(content)
-    console.print(
-        Panel(
-            content,
-            title=f"[bold {color}]{title}[/]",
-            title_align="left",
-            border_style=color,
-        )
-    )
-
-
-def add_user_message(messages, message):
-    user_message = {
-        "role": "user",
-        "content": message.content if isinstance(message, Message) else message,
-    }
-    messages.append(user_message)
-
-
-def add_assistant_message(messages, message):
-    assistant_message = {
-        "role": "assistant",
-        "content": message.content if isinstance(message, Message) else message,
-    }
-    messages.append(assistant_message)
+CLIENT = Anthropic()
 
 
 def chat(messages, system=None, temperature=0.1, stop_sequences=None):
@@ -66,10 +33,6 @@ def chat(messages, system=None, temperature=0.1, stop_sequences=None):
     response = CLIENT.messages.create(**params)
 
     return response
-
-
-def text_from_message(message):
-    return "\n".join([block.text for block in message.content if block.type == "text"])
 
 
 def get_current_datetime(date_format="%Y-%m-%d %H:%M:%S"):
@@ -97,7 +60,6 @@ get_current_datetime_schema = ToolParam(
         },
     }
 )
-
 
 def main() -> None:
     messages = []

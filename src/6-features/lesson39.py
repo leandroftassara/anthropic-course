@@ -1,37 +1,9 @@
-import os
-
 from anthropic import Anthropic
 from dotenv import load_dotenv
-from rich.console import Console
-from rich.panel import Panel
-from rich.pretty import Pretty
+
+from shared import MODEL, add_assistant_message, add_user_message, show
 
 load_dotenv()
-
-console = Console()
-
-
-def show(title, content, color="cyan"):
-    if not isinstance(content, str):
-        content = Pretty(content)
-    console.print(
-        Panel(
-            content,
-            title=f"[bold {color}]{title}[/]",
-            title_align="left",
-            border_style=color,
-        )
-    )
-
-
-def add_user_message(messages, text):
-    user_message = {"role": "user", "content": text}
-    messages.append(user_message)
-
-
-def add_assistant_message(messages, text):
-    assistant_message = {"role": "assistant", "content": text}
-    messages.append(assistant_message)
 
 
 def chat(client, model, messages, thinking=False, thinking_budget=1024):
@@ -65,25 +37,19 @@ def chat(client, model, messages, thinking=False, thinking_budget=1024):
 
 
 def main() -> None:
-    ANTHROPIC_KEY = os.getenv("ANTHROPIC_KEY", None)
-
-    if ANTHROPIC_KEY is None:
-        raise ValueError("ANTHROPIC_KEY is not set")
-
-    client = Anthropic(api_key=ANTHROPIC_KEY)
-    model = "claude-haiku-4-5"
+    client = Anthropic()
 
     messages = []
 
     add_user_message(messages, "Define quantum computing in one sentence")
 
-    answer = chat(client, model, messages, thinking=True)
+    answer = chat(client, MODEL, messages, thinking=True)
 
     add_assistant_message(messages, answer)
 
     add_user_message(messages, "Write another sentence")
 
-    final_answer = chat(client, model, messages, thinking=True)
+    final_answer = chat(client, MODEL, messages, thinking=True)
 
     add_assistant_message(messages, final_answer)
 

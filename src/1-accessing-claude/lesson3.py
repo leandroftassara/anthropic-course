@@ -1,22 +1,16 @@
-import os
-
 from anthropic import Anthropic
 from dotenv import load_dotenv
+
+from shared import MODEL
 
 load_dotenv()
 
 
 def main() -> None:
-    ANTHROPIC_KEY = os.getenv("ANTHROPIC_KEY", None)
-
-    if ANTHROPIC_KEY is None:
-        raise ValueError("ANTHROPIC_KEY is not set")
-
-    client = Anthropic(api_key=ANTHROPIC_KEY)
-    model = "claude-haiku-4-5"
+    client = Anthropic()
 
     message = client.messages.create(
-        model=model,
+        model=MODEL,
         max_tokens=1000,
         messages=[
             {

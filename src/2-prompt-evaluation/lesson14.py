@@ -1,50 +1,17 @@
 import ast
 import json
-import os
 import re
 from pathlib import Path
 from statistics import mean
 
 from anthropic import Anthropic
 from dotenv import load_dotenv
-from rich.console import Console
-from rich.panel import Panel
-from rich.pretty import Pretty
+
+from shared import MODEL, add_assistant_message, add_user_message, show
 
 load_dotenv()
 
-console = Console()
-
-ANTHROPIC_KEY = os.getenv("ANTHROPIC_KEY", None)
-
-if ANTHROPIC_KEY is None:
-    raise ValueError("ANTHROPIC_KEY is not set")
-
-CLIENT = Anthropic(api_key=ANTHROPIC_KEY)
-MODEL = "claude-haiku-4-5"
-
-
-def show(title, content, color="cyan"):
-    if not isinstance(content, str):
-        content = Pretty(content)
-    console.print(
-        Panel(
-            content,
-            title=f"[bold {color}]{title}[/]",
-            title_align="left",
-            border_style=color,
-        )
-    )
-
-
-def add_user_message(messages, text):
-    user_message = {"role": "user", "content": text}
-    messages.append(user_message)
-
-
-def add_assistant_message(messages, text):
-    assistant_message = {"role": "assistant", "content": text}
-    messages.append(assistant_message)
+CLIENT = Anthropic()
 
 
 def grade_by_model(test_case, output):
@@ -171,7 +138,7 @@ def validate_regex(text):
 
 
 def main() -> None:
-    data_dir = Path(__file__).parents[1] / "data"
+    data_dir = Path(__file__).parent / "data"
 
     with open(data_dir / "dataset.json", "r") as f:
         dataset = json.load(f)

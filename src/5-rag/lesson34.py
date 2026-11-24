@@ -1,22 +1,13 @@
-import os
 import re
 
 from dotenv import load_dotenv
-from rich.console import Console
-from rich.panel import Panel
-from rich.pretty import Pretty
 from voyageai.client import Client
+
+from shared import show
 
 load_dotenv()
 
-console = Console()
-
-VOYAGE_KEY = os.getenv("VOYAGE_KEY", None)
-
-if VOYAGE_KEY is None:
-    raise ValueError("VOYAGE_KEY is not set")
-
-CLIENT = Client(api_key=VOYAGE_KEY)
+CLIENT = Client()
 
 DOCUMENT = """# Annual Report 2050
 
@@ -28,19 +19,6 @@ Our engineers fixed 1,240 bugs this year. Most of them were found by automated t
 
 ## Financial Overview
 Revenue grew 18% compared to last year. Operating costs stayed flat. The board approved a new budget for research and hiring."""
-
-
-def show(title, content, color="cyan"):
-    if not isinstance(content, str):
-        content = Pretty(content)
-    console.print(
-        Panel(
-            content,
-            title=f"[bold {color}]{title}[/]",
-            title_align="left",
-            border_style=color,
-        )
-    )
 
 
 def chunk_by_section(document_text):

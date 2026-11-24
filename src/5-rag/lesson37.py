@@ -3,26 +3,9 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from rich.console import Console
-from rich.panel import Panel
-from rich.pretty import Pretty
+from shared import show
 
-console = Console()
-
-REPORT_PATH = Path(__file__).resolve().parent.parent / "data" / "report.md"
-
-
-def show(title, content, color="cyan"):
-    if not isinstance(content, str):
-        content = Pretty(content)
-    console.print(
-        Panel(
-            content,
-            title=f"[bold {color}]{title}[/]",
-            title_align="left",
-            border_style=color,
-        )
-    )
+REPORT_PATH = Path(__file__).parent / "data" / "lesson37-report.md"
 
 
 def chunk_by_section(document_text):

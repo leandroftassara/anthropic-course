@@ -1,41 +1,14 @@
-import os
 from pathlib import Path
 
 from anthropic import Anthropic
 from dotenv import load_dotenv
-from rich.console import Console
-from rich.panel import Panel
-from rich.pretty import Pretty
+
+from shared import MODEL, add_assistant_message, add_user_message, show
 
 load_dotenv()
 
-console = Console()
-
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+DATA_DIR = Path(__file__).parent / "data"
 FILE_PATH = DATA_DIR / "lesson46.csv"
-
-
-def show(title, content, color="cyan"):
-    if not isinstance(content, str):
-        content = Pretty(content)
-    console.print(
-        Panel(
-            content,
-            title=f"[bold {color}]{title}[/]",
-            title_align="left",
-            border_style=color,
-        )
-    )
-
-
-def add_user_message(messages, content):
-    user_message = {"role": "user", "content": content}
-    messages.append(user_message)
-
-
-def add_assistant_message(messages, content):
-    assistant_message = {"role": "assistant", "content": content}
-    messages.append(assistant_message)
 
 
 def upload(client, path):
@@ -103,13 +76,7 @@ def show_blocks(client, content):
 
 
 def main() -> None:
-    ANTHROPIC_KEY = os.getenv("ANTHROPIC_KEY", None)
-
-    if ANTHROPIC_KEY is None:
-        raise ValueError("ANTHROPIC_KEY is not set")
-
-    client = Anthropic(api_key=ANTHROPIC_KEY)
-    model = "claude-haiku-4-5"
+    client = Anthropic()
 
     file_metadata = upload(client, FILE_PATH)
 
@@ -129,7 +96,7 @@ def main() -> None:
 
     content = chat(
         client,
-        model,
+        MODEL,
         messages,
         tools=[{"type": "code_execution_20250825", "name": "code_execution"}],
     )

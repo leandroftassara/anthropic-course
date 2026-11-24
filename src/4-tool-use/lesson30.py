@@ -1,57 +1,17 @@
-import os
 from pathlib import Path
 
 from anthropic import Anthropic
-from anthropic.types import Message
 from dotenv import load_dotenv
-from rich.console import Console
-from rich.panel import Panel
-from rich.pretty import Pretty
+
+from shared import MODEL, add_assistant_message, add_user_message, show
 
 load_dotenv()
 
-console = Console()
-
-ANTHROPIC_KEY = os.getenv("ANTHROPIC_KEY", None)
-
-if ANTHROPIC_KEY is None:
-    raise ValueError("ANTHROPIC_KEY is not set")
-
-CLIENT = Anthropic(api_key=ANTHROPIC_KEY)
-MODEL = "claude-haiku-4-5"
+CLIENT = Anthropic()
 
 # Pasta do projeto (um nível acima de src/). Todo caminho que o Claude pedir
 # é resolvido a partir daqui, e nada fora dela pode ser lido ou escrito.
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-
-
-def show(title, content, color="cyan"):
-    if not isinstance(content, str):
-        content = Pretty(content)
-    console.print(
-        Panel(
-            content,
-            title=f"[bold {color}]{title}[/]",
-            title_align="left",
-            border_style=color,
-        )
-    )
-
-
-def add_user_message(messages, message):
-    user_message = {
-        "role": "user",
-        "content": message.content if isinstance(message, Message) else message,
-    }
-    messages.append(user_message)
-
-
-def add_assistant_message(messages, message):
-    assistant_message = {
-        "role": "assistant",
-        "content": message.content if isinstance(message, Message) else message,
-    }
-    messages.append(assistant_message)
+DATA_DIR = Path(__file__).resolve().parent / "data"
 
 
 def chat(messages):
@@ -127,9 +87,9 @@ def run_text_editor(command, path, **params):
 
 
 def resolve_path(path):
-    full_path = (PROJECT_ROOT / path.lstrip("/")).resolve()
-    if not full_path.is_relative_to(PROJECT_ROOT):
-        raise ValueError(f"Path is outside the project: {path}")
+    full_path = (DATA_DIR / path.lstrip("/")).resolve()
+    if not full_path.is_relative_to(DATA_DIR):
+        raise ValueError(f"Path is outside the data folder: {path}")
     return full_path
 
 
@@ -194,7 +154,7 @@ def main() -> None:
 
     add_user_message(
         messages,
-        "Create a src/lesson30-response.py file with a function to calculate pi to the 5th digit.",
+        "Create a lesson30-response.py file with a function to calculate pi to the 5th digit.",
     )
 
     run_conversation(messages)

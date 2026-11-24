@@ -1,43 +1,16 @@
 import base64
-import os
 from pathlib import Path
 
 from anthropic import Anthropic
 from dotenv import load_dotenv
-from rich.console import Console
-from rich.panel import Panel
-from rich.pretty import Pretty
+
+from shared import MODEL, add_assistant_message, add_user_message, console, show
 
 load_dotenv()
 
-console = Console()
-
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+DATA_DIR = Path(__file__).parent / "data"
 PDF_PATH = DATA_DIR / "lesson42.pdf"
 TEXT_PATH = DATA_DIR / "lesson42.txt"
-
-
-def show(title, content, color="cyan"):
-    if not isinstance(content, str):
-        content = Pretty(content)
-    console.print(
-        Panel(
-            content,
-            title=f"[bold {color}]{title}[/]",
-            title_align="left",
-            border_style=color,
-        )
-    )
-
-
-def add_user_message(messages, content):
-    user_message = {"role": "user", "content": content}
-    messages.append(user_message)
-
-
-def add_assistant_message(messages, content):
-    assistant_message = {"role": "assistant", "content": content}
-    messages.append(assistant_message)
 
 
 def chat(client, model, messages, thinking=False, thinking_budget=1024):
@@ -122,13 +95,7 @@ def ask(client, model, document, question):
 
 
 def main() -> None:
-    ANTHROPIC_KEY = os.getenv("ANTHROPIC_KEY", None)
-
-    if ANTHROPIC_KEY is None:
-        raise ValueError("ANTHROPIC_KEY is not set")
-
-    client = Anthropic(api_key=ANTHROPIC_KEY)
-    model = "claude-haiku-4-5"
+    client = Anthropic()
 
     question = "How did Earth's atmosphere form?"
 
@@ -147,7 +114,7 @@ def main() -> None:
     }
 
     console.rule("[bold]PDF document")
-    ask(client, model, pdf_document, question)
+    ask(client, MODEL, pdf_document, question)
 
     # 2. Plain text
     article_text = TEXT_PATH.read_text()
@@ -164,7 +131,7 @@ def main() -> None:
     }
 
     console.rule("[bold]Plain text document")
-    ask(client, model, text_document, question)
+    ask(client, MODEL, text_document, question)
 
 
 if __name__ == "__main__":

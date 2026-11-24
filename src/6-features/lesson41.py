@@ -1,41 +1,14 @@
 import base64
-import os
 from pathlib import Path
 
 from anthropic import Anthropic
 from dotenv import load_dotenv
-from rich.console import Console
-from rich.panel import Panel
-from rich.pretty import Pretty
+
+from shared import MODEL, add_assistant_message, add_user_message, show
 
 load_dotenv()
 
-console = Console()
-
-FILE_PATH = Path(__file__).resolve().parent.parent / "data" / "lesson41.pdf"
-
-
-def show(title, content, color="cyan"):
-    if not isinstance(content, str):
-        content = Pretty(content)
-    console.print(
-        Panel(
-            content,
-            title=f"[bold {color}]{title}[/]",
-            title_align="left",
-            border_style=color,
-        )
-    )
-
-
-def add_user_message(messages, content):
-    user_message = {"role": "user", "content": content}
-    messages.append(user_message)
-
-
-def add_assistant_message(messages, text):
-    assistant_message = {"role": "assistant", "content": text}
-    messages.append(assistant_message)
+FILE_PATH = Path(__file__).parent / "data" / "lesson41.pdf"
 
 
 def chat(client, model, messages, thinking=False, thinking_budget=1024):
@@ -69,13 +42,7 @@ def chat(client, model, messages, thinking=False, thinking_budget=1024):
 
 
 def main() -> None:
-    ANTHROPIC_KEY = os.getenv("ANTHROPIC_KEY", None)
-
-    if ANTHROPIC_KEY is None:
-        raise ValueError("ANTHROPIC_KEY is not set")
-
-    client = Anthropic(api_key=ANTHROPIC_KEY)
-    model = "claude-haiku-4-5"
+    client = Anthropic()
 
     file_bytes = base64.standard_b64encode(FILE_PATH.read_bytes()).decode("utf-8")
 
@@ -101,7 +68,7 @@ def main() -> None:
         ],
     )
 
-    answer = chat(client, model, messages)
+    answer = chat(client, MODEL, messages)
 
     add_assistant_message(messages, answer)
 

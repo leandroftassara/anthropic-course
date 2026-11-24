@@ -1,39 +1,12 @@
 import json
-import os
 from pathlib import Path
 
 from anthropic import Anthropic
 from dotenv import load_dotenv
-from rich.console import Console
-from rich.panel import Panel
-from rich.pretty import Pretty
+
+from shared import MODEL, add_assistant_message, add_user_message, show
 
 load_dotenv()
-
-console = Console()
-
-
-def show(title, content, color="cyan"):
-    if not isinstance(content, str):
-        content = Pretty(content)
-    console.print(
-        Panel(
-            content,
-            title=f"[bold {color}]{title}[/]",
-            title_align="left",
-            border_style=color,
-        )
-    )
-
-
-def add_user_message(messages, text):
-    user_message = {"role": "user", "content": text}
-    messages.append(user_message)
-
-
-def add_assistant_message(messages, text):
-    assistant_message = {"role": "assistant", "content": text}
-    messages.append(assistant_message)
 
 
 def chat(messages, client, model, system=None, temperature=1.0, stop_sequences=None):
@@ -53,13 +26,7 @@ def chat(messages, client, model, system=None, temperature=1.0, stop_sequences=N
 
 
 def main() -> None:
-    ANTHROPIC_KEY = os.getenv("ANTHROPIC_KEY", None)
-
-    if ANTHROPIC_KEY is None:
-        raise ValueError("ANTHROPIC_KEY is not set")
-
-    client = Anthropic(api_key=ANTHROPIC_KEY)
-    model = "claude-haiku-4-5"
+    client = Anthropic()
 
     prompt = r"""
         Generate an evaluation dataset for a prompt evaluation. The dataset will be used to evaluate prompts that generate Python, JSON, or Regex specifically for AWS-related tasks. Generate an array of JSON objects, each representing task that requires Python, JSON, or a Regex to complete.
@@ -86,13 +53,13 @@ def main() -> None:
 
     add_assistant_message(messages, "```json")
 
-    answer = chat(messages, client, model, stop_sequences=["```"])
+    answer = chat(messages, client, MODEL, stop_sequences=["```"])
 
     formatted_answer = json.loads(answer)
 
     show("Dataset", formatted_answer, "green")
 
-    data_dir = Path(__file__).parents[1] / "data"
+    data_dir = Path(__file__).parent / "data"
 
     with open(data_dir / "dataset.json", "w") as f:
         json.dump(formatted_answer, f, indent=2)
